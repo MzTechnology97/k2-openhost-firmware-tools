@@ -31,7 +31,7 @@ The stock K2 Pro script maps the relevant transports as:
 /dev/ttyS5  RS-485 peripherals
 ```
 
-K2-OpenHost exposes the same links to the CM5 through the T113 bridge as `/dev/ttyUSB0`, `/dev/ttyUSB1` and `/dev/ttyUSB2`.
+K2-OpenHost exposes the same links to the CM5 through the T113 bridge as `/dev/k2-main`, `/dev/k2-nozzle` and `/dev/k2-rs485` (names from the installer helper's udev rule; the `/dev/ttyUSBn` numbers behind them can change).
 
 ## Important K2 Pro firmware finding
 
@@ -70,7 +70,7 @@ python -m k2fw resolve firmware.json \
 For live state while Kalico is running:
 
 ```bash
-python -m k2fw preflight --port /dev/serial/by-id/<gadget>-if02-port0   # read-only; see docs/SAFETY.md
+python -m k2fw preflight --port /dev/k2-rs485   # read-only; see docs/SAFETY.md
 python -m k2fw probe-mcus
 python -m k2fw probe-motors
 python -m k2fw status
@@ -117,13 +117,13 @@ Stock reset orchestration is now separated from those protocol paths. Both compa
 For a live CFS query, first release the RS-485 port from Klipper and then explicitly acknowledge exclusive ownership:
 
 ```bash
-python -m k2fw probe-cfs --port /dev/ttyUSB2 --exclusive
+python -m k2fw probe-cfs --port /dev/k2-rs485 --exclusive
 ```
 
 For the separate **state-changing but non-flash** loader identity/sector probe, Kalico must already have released the port and exactly one CFS must be connected:
 
 ```bash
-python -m k2fw probe-cfs-loader   --exclusive   --single-cfs   --ack-state-change   --printer-safe-confirmed
+python -m k2fw probe-cfs-loader --port /dev/k2-rs485   --exclusive   --single-cfs   --ack-state-change   --printer-safe-confirmed
 ```
 
 This command is guarded by a TX allowlist and mandatory application restore/verification. It has now been validated on the development K2 Pro: the CFS identifies as `cfs0_050_G32-cfs0_000_113`, returns sector token `0xE0` (128-byte stock chunks), and required the Jacob `0B/01` fallback before A2 verified application mode.

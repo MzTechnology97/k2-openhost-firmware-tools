@@ -24,9 +24,9 @@ This project does not replace the T113 system/rootfs automatically. Its purpose 
 
 ## Bus safety
 
-The K2 RS-485 bus is shared by closed-loop motors and CFS-related devices. Direct serial probing requires exclusive ownership of the CM5 `/dev/ttyUSB2` transport and must never race the normal Kalico RS-485 driver.
+The K2 RS-485 bus is shared by closed-loop motors and CFS-related devices. Direct serial probing requires exclusive ownership of the CM5 `/dev/k2-rs485` transport and must never race the normal Kalico RS-485 driver.
 
-The validated X/Y/E runtime fingerprint does **not** open `/dev/ttyUSB2` directly. It asks the existing Kalico `motor_control` object to perform a normal application-level `FLASH_PARAM` read of parameter id 0, including E through the Nozzle MCU transparent transport. The tool refuses this query while homing, printing or paused.
+The validated X/Y/E runtime fingerprint does **not** open `/dev/k2-rs485` directly. It asks the existing Kalico `motor_control` object to perform a normal application-level `FLASH_PARAM` read of parameter id 0, including E through the Nozzle MCU transparent transport. The tool refuses this query while homing, printing or paused.
 
 The direct Main/Nozzle `mcu_util` identity command is also excluded from runtime probing. Its `00 FF` version request follows a loader handshake and stock `mcu_update` explicitly starts the application afterward. `k2fw status` may report the unique F012 package target for each role, but it marks that target `runtime_verified=false` and never presents it as a live bootloader read.
 
@@ -59,7 +59,7 @@ The JSON (`schema: 2`) has:
 
 The exit code is 0 only when `safe_for_flash` is true, and 3 otherwise.
 
-**Port names:** pass ports by persistent name (`/dev/serial/by-id/...`, or `/dev/serial/by-path/...`). The check follows the link to today's device instead of assuming that `ttyUSB0/1/2` keep their numbers.
+**Port names:** pass ports by persistent name (`/dev/k2-rs485`, `/dev/serial/by-id/...` or `/dev/serial/by-path/...`). The check follows the link to today's device instead of assuming that `ttyUSB0/1/2` keep their numbers.
 
 **Klipper running:** the preflight blocks with `port_busy`, because Klippy owns the gadget ports. That is the expected answer.
 
@@ -79,7 +79,7 @@ Do not commit Creality `.bin`, `.so`, OTA images, serial numbers or device-speci
 
 ## Offline update inspection
 
-`k2fw inspect-update` is intentionally disconnected from the serial transport. It accepts only an exact CFS firmware image, can render the recovered fixed control-frame bytes offline, and has no code path that opens `/dev/ttyUSB2` or sends those frames. Chunk sizing remains unresolved unless a trusted previously captured `F0/03` sector token is provided explicitly. Its output always keeps `serial_io_performed=false`, `write_enabled=false`, `send_enabled=false` and `flash_allowed=false`.
+`k2fw inspect-update` is intentionally disconnected from the serial transport. It accepts only an exact CFS firmware image, can render the recovered fixed control-frame bytes offline, and has no code path that opens `/dev/k2-rs485` or sends those frames. Chunk sizing remains unresolved unless a trusted previously captured `F0/03` sector token is provided explicitly. Its output always keeps `serial_io_performed=false`, `write_enabled=false`, `send_enabled=false` and `flash_allowed=false`.
 
 `k2fw inspect-mcu-update` follows the same rule for Main/Nozzle images. It renders the recovered direct-loader control bytes and checksum logic, but contains no serial writer and never performs the `0x75` loader handshake. A sector token may be supplied only for offline arithmetic; the tool does not query one from the printer. Its output also permanently keeps `serial_io_performed=false`, `write_enabled=false`, `send_enabled=false` and `flash_allowed=false`.
 

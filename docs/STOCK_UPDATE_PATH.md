@@ -161,9 +161,9 @@ So the host-MCU SWD path must not be conflated with direct serial `mcu_util`, RS
 The CM5 receives the corresponding K2 transports through the T113 bridge:
 
 ```text
-stock T113 /dev/ttyS2 -> CM5 /dev/ttyUSB0
-stock T113 /dev/ttyS3 -> CM5 /dev/ttyUSB1
-stock T113 /dev/ttyS5 -> CM5 /dev/ttyUSB2
+stock T113 /dev/ttyS2 -> CM5 /dev/k2-main
+stock T113 /dev/ttyS3 -> CM5 /dev/k2-nozzle
+stock T113 /dev/ttyS5 -> CM5 /dev/k2-rs485
 ```
 
 This makes a native K2-OpenHost updater technically feasible. The preferred implementation is a clean, host-native protocol implementation rather than blindly executing the stock ARMv7 utilities on the CM5.

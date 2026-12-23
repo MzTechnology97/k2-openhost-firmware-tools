@@ -103,7 +103,7 @@ python -m k2fw status
 
 `probe-motors` refuses to run while homing, printing or paused. Every returned device record includes `write_enabled=false`.
 
-The separate CFS runtime probe remains available as `probe-cfs` and requires explicit exclusive ownership of `/dev/ttyUSB2`.
+The separate CFS runtime probe remains available as `probe-cfs` and requires explicit exclusive ownership of `/dev/k2-rs485`.
 
 ## Compare with an explicitly selected manifest
 
